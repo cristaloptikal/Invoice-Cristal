@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Cek Local Storage</h2>
+
+<button onclick="cek()">Cek Data Nota</button>
+
+<pre id="hasil"></pre>
+
+<script>
+function cek() {
+    const data = localStorage.getItem("data_nota");
+
+    if (data === null) {
+        document.getElementById("hasil").innerHTML =
+            "❌ data_nota TIDAK ADA di Local Storage";
+    } else {
+        document.getElementById("hasil").innerHTML =
+            "✅ Data ditemukan\n\n" + data;
+    }
+}
+</script>
+
+</body>
+</html>

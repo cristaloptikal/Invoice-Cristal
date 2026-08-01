@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <script>
+    // Cek apakah user sudah login
+    if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+        window.location.href = 'index.html';
+    }
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Nota Cristal Optikal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .card-header { font-weight: bold; text-transform: uppercase; }
+        .bg-nota { background-color: #f0f2f5; }
+        .table-input td { vertical-align: middle; }
+        .navbar-brand img {
+    object-fit: cover; /* Memastikan gambar tidak gepeng */
+    background-color: rgb(14, 12, 12); /* Memberikan background putih jika logo transparan */
+}
+        #keterangan { min-height: 80px; font-size: 0.95rem; }
+    </style>
+</head>
+<body class="bg-nota">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+    <a class="navbar-brand fw-bold d-flex align-items-center" href="index.html">
+    <img src="img/logo/header.jpeg" 
+         alt="Logo" 
+         width="50"
+         height="50" 
+         class="d-inline-block align-text-top me-2 rounded-circle border">
+    CRISTAL OPTIKAL
+</a>
+        <div class="navbar-nav ms-auto align-items-center">
+            <a href="data_nota.html" class="nav-link me-3">
+                <i class="bi bi-folder2-open"></i> Data Nota
+            </a>
+            <span class="nav-link text-white me-3">
+                <i class="bi bi-person-circle me-1"></i> Halo, <strong>Cristal</strong>
+            </span>
+            <a class="btn btn-danger btn-sm px-3" href="index.html" onclick="logout()">
+    <i class="bi bi-box-arrow-right me-1"></i> Logout
+</a>
+
+<script>
+    function logout() {
+        if (confirm('Yakin ingin keluar?')) {
+            sessionStorage.clear(); // Hapus semua data login
+            window.location.href = 'index.html';
+        }
+    }
+</script>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white text-primary border-bottom">
+                    <i class="bi bi-pencil-square me-2"></i>Input Data Pemeriksaan Baru
+                </div>
+                <div class="card-body">
+                    <form id="formNota">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Nama Lengkap</label>
+                                <input type="text" name="nama_lengkap" class="form-control" required placeholder="Contoh: Ny. Herna">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Penjamin</label>
+                                <input type="text" name="penjamin" class="form-control" placeholder="Contoh: Tn. Bambang">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Jenis Kelamin</label>
+                                <select name="jenis_kelamin" class="form-select">
+                                    <option value="Perempuan">Perempuan</option>
+                                    <option value="Laki-laki">Laki-laki</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label name="tanggal_pemeriksaan" class="form-label">Tanggal</label>
+                                <input type="date" id="tglInput" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="row text-center mb-2 fw-bold">
+                            <div class="col-md-6 border-end text-primary">DEXTRA (KANAN)</div>
+                            <div class="col-md-6 text-danger">SINISTRA (KIRI)</div>
+                        </div>
+                        
+                        <div class="row border rounded p-3 mb-3 bg-light">
+                            <div class="col-md-6 border-end">
+                                <div class="row g-2 text-center">
+                                    <div class="col-3"><small>Sph</small> <input type="text" id="od_sph" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Cyl</small> <input type="text" id="od_cyl" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Axis</small> <input type="text" id="od_axis" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Add</small> <input type="text" id="od_add" class="form-control auto-calc text-center"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row g-2 text-center">
+                                    <div class="col-3"><small>Sph</small> <input type="text" id="os_sph" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Cyl</small> <input type="text" id="os_cyl" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Axis</small> <input type="text" id="os_axis" class="form-control auto-calc text-center"></div>
+                                    <div class="col-3"><small>Add</small> <input type="text" id="os_add" class="form-control auto-calc text-center"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold"><i class="bi bi-info-circle me-1"></i> Keterangan Diagnosis Otomatis:</label>
+                            <textarea id="keterangan" class="form-control bg-info-subtle fw-bold" readonly placeholder=></textarea>
+                        </div>
+                    
+                        <div class="row g-3 p-3 border rounded bg-white">
+                            <div class="col-md-3">
+                                <label class="form-label">Merek Frame</label>
+                                <input type="text" name="merek_frame" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Harga Frame</label>
+                                <input type="number" id="h_frame" name="harga_frame" class="form-control hitung-total" value="0">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Merek Lensa</label>
+                                <input type="text" name="merek_lensa" class="form-control">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Harga Lensa</label>
+                                <input type="number" id="h_lensa" name="harga_lensa" class="form-control hitung-total" value="0">
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <h2 class="fw-bold text-dark">TOTAL: <span class="text-primary">Rp <span id="display_total">0</span></span></h2>
+                           <button type="button" id="btnSimpan" class="btn btn-success btn-lg px-5 mt-2">
+                            <i class="bi bi-save me-2"></i>SIMPAN NOTA
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set tanggal hari ini otomatis
+document.getElementById('tglInput').valueAsDate = new Date();
+
+// Script kalkulasi
+document.querySelectorAll('.auto-calc, .hitung-total').forEach(element => {
+    element.addEventListener('input', function() {
+        const getVal = (id) => document.getElementById(id).value.trim();
+        
+        let od = { sph: getVal('od_sph'), cyl: getVal('od_cyl'), axis: getVal('od_axis'), add: getVal('od_add') };
+        let os = { sph: getVal('os_sph'), cyl: getVal('os_cyl'), axis: getVal('os_axis'), add: getVal('os_add') };
+
+        const buatDiagnosis = (data, label) => {
+            if (!data.sph && !data.cyl && !data.add) return ""; 
+
+            let d = `Visus ${label} `;
+            if (data.sph.includes('-')) d += "Miopia ";
+            else if (data.sph.includes('+')) d += "Hypermetropia ";
+            
+            if (data.cyl && data.cyl !== "0") d += "dengan Astigmatism ";
+            if (data.add && (data.add.includes('+') || parseFloat(data.add) > 0)) d += "dengan Presbiopia ";
+
+            return d.trim();
+        };
+
+        let diag_od = buatDiagnosis(od, "OD");
+        let diag_os = buatDiagnosis(os, "OS");
+
+        if (diag_od || diag_os) {
+            let detail = `(OD: Sph ${od.sph || '0'} C ${od.cyl || '0'} Ax ${od.axis || '0'} Add ${od.add || '0'} | OS: Sph ${os.sph || '0'} C ${os.cyl || '0'} Ax ${os.axis || '0'} Add ${os.add || '0'})`;
+            let utama = (diag_od && diag_os) ? `${diag_od} & ${diag_os}` : (diag_od || diag_os);
+            document.getElementById('keterangan').value = `${utama} ${detail}`;
+        } else {
+            document.getElementById('keterangan').value = "";
+        }
+
+        // Kalkulasi Harga
+        let frame = parseInt(document.getElementById('h_frame').value) || 0;
+        let lensa = parseInt(document.getElementById('h_lensa').value) || 0;
+        document.getElementById('display_total').innerText = (frame + lensa).toLocaleString('id-ID');
+    });
+});
+document.getElementById('btnSimpan').addEventListener('click', function() {
+    // 1. Ambil data dari inputan
+    const namaPasien = document.querySelector('input[name="nama_lengkap"]').value;
+    const penjaminPasien = document.querySelector('input[name="penjamin"]').value;
+    const genderPasien = document.querySelector('select[name="jenis_kelamin"]').value;
+    const tglPemeriksaan = document.getElementById('tglInput').value;
+    const diagnosaHasil = document.getElementById('keterangan').value;
+    const totalBayar = parseInt(document.getElementById('display_total').innerText.replace(/\./g, '')) || 0;
+
+    // Ambil data frame dan lensa
+    const merekFrame = document.querySelector('input[name="merek_frame"]').value || '';
+    const hargaFrame = parseInt(document.getElementById('h_frame').value) || 0;
+    const merekLensa = document.querySelector('input[name="merek_lensa"]').value || '';
+    const hargaLensa = parseInt(document.getElementById('h_lensa').value) || 0;
+
+    // Ambil data OD dan OS
+    const od = {
+        sph: document.getElementById('od_sph').value,
+        cyl: document.getElementById('od_cyl').value,
+        axis: document.getElementById('od_axis').value,
+        add: document.getElementById('od_add').value
+    };
+    const os = {
+        sph: document.getElementById('os_sph').value,
+        cyl: document.getElementById('os_cyl').value,
+        axis: document.getElementById('os_axis').value,
+        add: document.getElementById('os_add').value
+    };
+
+    // 2. Validasi sederhana
+    if (!namaPasien) {
+        alert("Mohon isi Nama Lengkap pasien terlebih dahulu!");
+        return;
+    }
+
+    // 3. Buat objek data
+    const notaBaru = {
+        nama: namaPasien,
+        penjamin: penjaminPasien,
+        gender: genderPasien,
+        tanggal: tglPemeriksaan,
+        diagnosis: diagnosaHasil,
+        total: totalBayar,
+        frame: { merek: merekFrame, harga: hargaFrame },
+        lensa: { merek: merekLensa, harga: hargaLensa },
+        od: od,
+        os: os
+    };
+
+    // 4. Ambil data lama dari LocalStorage (jika ada)
+    let daftarNota = JSON.parse(localStorage.getItem('data_nota')) || [];
+
+    // 5. Tambahkan data baru ke daftar
+    daftarNota.push(notaBaru);
+
+    // 6. Simpan kembali ke LocalStorage
+    localStorage.setItem('data_nota', JSON.stringify(daftarNota));
+
+    // 7. Beri notifikasi dan pindah halaman
+    alert("Nota Berhasil Disimpan!");
+    window.location.href = 'data_nota.html'; 
+});
+</script>
+</body>
+</html>

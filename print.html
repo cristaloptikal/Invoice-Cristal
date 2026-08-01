@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Cetak Nota - Cristal Optikal</title>
+    <style>
+        /* Pengaturan Kertas A4 */
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            width: 170mm;
+            min-height: 250mm;
+            margin: auto;
+            position: relative;
+            padding: 20px;
+            border: 1px solid #eee; /* Hanya terlihat di layar */
+        }
+        
+        .header-nota {
+            display: flex;
+            justify-content: flex-start; 
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .header-logo img {
+            max-width: 110px;
+            height: auto;
+        }
+
+        .title {
+            text-decoration: underline;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .table-info {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .table-info td { padding: 2px 0; vertical-align: top; }
+        .label { width: 150px; }
+        .titik-dua { width: 15px; }
+
+        .line { border-bottom: 2px solid #12082b; margin: 10px 0; }
+
+        .visus-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .visus-box { width: 48%; }
+        .visus-box h3 { font-size: 13px; text-decoration: underline; margin-bottom: 8px; }
+        .table-visus { width: 100%; }
+
+        .keterangan-area { margin: 20px 0; display: flex; }
+        .ket-label { width: 150px; }
+
+        .table-pembelian {
+            width: 99%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table-pembelian th, .table-pembelian td {
+            border: 1px solid #12082b;
+            padding: 8px;
+        }
+        .table-pembelian th { background-color: #f2f2f2; }
+        
+        .row-total {
+            background-color: #5bc0de !important;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .footer-container {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .logo-footer img { width: 130px; }
+
+        .ttd-box { text-align: center; width: 250px; }
+        .ttd-space { height: 70px; }
+
+        .footer-contact-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+        }
+
+        .footer-line { border-top: 2px solid #12082b; margin-bottom: 8px; }
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: bold;
+            padding-bottom: 10px;
+        }
+
+        /* Tombol Cetak */
+        .no-print {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .btn-cetak {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Pengaturan Media Print */
+@media print {
+    /* Sembunyikan tombol dan navigasi saat print */
+    .no-print { 
+        display: none !important; 
+    }
+
+    /* Atur container agar memenuhi kertas A4 */
+    .container { 
+        border: none !important; 
+        box-shadow: none !important;
+        width: 100% !important; 
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 275mm; 
+    }
+
+    body { 
+        padding: 0; 
+        margin: 0;
+        background-color: white;
+    }
+
+    /* Memaksa warna latar belakang muncul (Penting untuk Baris TOTAL) */
+    .row-total { 
+        background-color: #5bc0de !important; 
+        -webkit-print-color-adjust: exact; /* Untuk Chrome, Safari, Edge */
+        print-color-adjust: exact;         /* Standar W3C modern */
+    }
+
+    /* Menghilangkan margin otomatis dari browser (opsional) */
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+}
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <button onclick="window.print()" class="btn-cetak">KLIK UNTUK CETAK NOTA</button>
+    <button onclick="window.history.back()" style="padding: 10px 20px; cursor: pointer;">Kembali</button>
+</div>
+
+<div class="container" id="kontenNota">
+    <div class="header-nota">
+        <div class="header-logo">
+            <img src="img/logo/logo_optik.jpeg" alt="Logo">
+        </div>
+        <div class="title">HASIL PEMERIKSAAN VISUS REFRAKSI</div>
+    </div>
+
+    <table class="table-info">
+        <tr>
+            <td class="label">Nama Lengkap</td>
+            <td class="titik-dua">:</td>
+            <td id="view_nama" style="font-weight: bold; font-size: 14px;">-</td>
+        </tr>
+        <tr>
+            <td class="label">Penjamin</td>
+            <td class="titik-dua">:</td>
+            <td id="view_penjamin">-</td>
+        </tr>
+        <tr>
+            <td class="label">Jenis Kelamin</td>
+            <td class="titik-dua">:</td>
+            <td id="view_gender">-</td>
+        </tr>
+        <tr>
+            <td class="label">Tanggal Pemeriksaan</td>
+            <td class="titik-dua">:</td>
+            <td id="view_tanggal">-</td>
+        </tr>
+    </table>
+
+    <div class="line"></div>
+
+    <div class="visus-section">
+        <div class="visus-box">
+            <h3>Dextra (Kanan) :</h3>
+            <table class="table-visus" id="tabel_od">
+                </table>
+        </div>
+        <div class="visus-box">
+            <h3>Sinistra (Kiri) :</h3>
+            <table class="table-visus" id="tabel_os">
+                </table>
+        </div>
+    </div>
+
+    <div class="keterangan-area">
+        <div class="ket-label">Keterangan</div>
+        <div style="width: 15px;">:</div>
+        <div id="view_keterangan" style="flex: 1; text-decoration: underline;">-</div>
+    </div>
+
+    <table class="table-pembelian">
+        <thead>
+            <tr><th colspan="3">PEMBELIAN KACAMATA</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td rowspan="2" style="width: 20%; font-weight: bold;">FRAME</td>
+                <td class="text-center" style="background: #eee; font-size: 10px; text-align: center;">MEREK FRAME</td>
+                <td class="text-center" style="background: #eee; font-size: 10px; text-align: center;">HARGA</td>
+            </tr>
+            <tr>
+                <td id="view_merek_frame">-</td>
+                <td id="view_harga_frame">Rp 0,-</td>
+            </tr>
+            <tr>
+                <td rowspan="2" style="font-weight: bold;">LENSA</td>
+                <td class="text-center" style="background: #eee; font-size: 10px; text-align: center;">MEREK LENSA</td>
+                <td class="text-center" style="background: #eee; font-size: 10px; text-align: center;">HARGA</td>
+            </tr>
+            <tr>
+                <td id="view_merek_lensa">-</td>
+                <td id="view_harga_lensa">Rp 0,-</td>
+            </tr>
+            <tr class="row-total">
+                <td colspan="2" style="text-align: center;">TOTAL</td>
+                <td id="view_total" style="padding-left: 8px;">Rp 0,-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer-container">
+        <div class="logo-footer">
+            <img src="img/logo/Footer.jpeg" alt="Logo Footer">
+        </div>
+        <div class="ttd-box">
+            <div id="view_ttd_tgl">Cilegon, -</div>
+            <div>Penanggung Jawab Cristal Optikal,</div>
+            <div class="ttd-space"></div>
+            <div style="font-weight: bold; text-decoration: underline;">Ian Saeful Malik, A.Md.Ro</div>
+        </div>
+    </div>
+
+    <div class="footer-contact-wrapper">
+        <div class="footer-line"></div>
+        <div class="contact-info">
+            <div>📍 Ruko Acing no B8 - Cilegon</div>
+            <div>📞 0817 2919 84</div>
+            <div>✉️ cristaloptindoresources@gmail.com</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Ambil ID dari URL (?id=0)
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+
+    // 2. Ambil data dari LocalStorage
+    const dataNota = JSON.parse(localStorage.getItem('data_nota')) || [];
+    const d = dataNota[id];
+
+    if (d) {
+        // Isi Identitas
+        document.getElementById('view_nama').innerText = d.nama;
+        document.getElementById('view_penjamin').innerText = d.penjamin || '-';
+        document.getElementById('view_gender').innerText = d.gender;
+        document.getElementById('view_tanggal').innerText = d.tanggal;
+        document.getElementById('view_ttd_tgl').innerText = "Cilegon, " + d.tanggal;
+        document.getElementById('view_keterangan').innerText = d.diagnosis;
+
+        // Isi Visus OD
+        if (d.od) {
+            document.getElementById('tabel_od').innerHTML = `
+                <tr><td>Sph</td><td>${d.od.sph || '-'}</td></tr>
+                <tr><td>Cyl</td><td>${d.od.cyl || '-'}</td></tr>
+                <tr><td>Axis</td><td>${d.od.axis || '-'}</td></tr>
+                <tr><td>Add</td><td>${d.od.add || '-'}</td></tr>
+            `;
+        }
+
+        // Isi Visus OS
+        if (d.os) {
+            document.getElementById('tabel_os').innerHTML = `
+                <tr><td>Sph</td><td>${d.os.sph || '-'}</td></tr>
+                <tr><td>Cyl</td><td>${d.os.cyl || '-'}</td></tr>
+                <tr><td>Axis</td><td>${d.os.axis || '-'}</td></tr>
+                <tr><td>Add</td><td>${d.os.add || '-'}</td></tr>
+            `;
+        }
+
+        // Isi Pembelian
+        document.getElementById('view_merek_frame').innerText = d.frame?.merek || '-';
+        document.getElementById('view_harga_frame').innerText = "Rp " + parseInt(d.frame?.harga || 0).toLocaleString('id-ID') + ",-";
+        document.getElementById('view_merek_lensa').innerText = d.lensa?.merek || '-';
+        document.getElementById('view_harga_lensa').innerText = "Rp " + parseInt(d.lensa?.harga || 0).toLocaleString('id-ID') + ",-";
+        document.getElementById('view_total').innerText = "Rp " + parseInt(d.total).toLocaleString('id-ID') + ",-";
+        
+    } else {
+        alert("Data tidak ditemukan!");
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Nota - Cristal Optikal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .bg-nota { background-color: #f0f2f5; }
+        .card-header { font-weight: bold; text-transform: uppercase; }
+        #keterangan { min-height: 80px; font-size: 0.95rem; }
+        .navbar-brand img {
+    object-fit: cover; /* Memastikan gambar tidak gepeng */
+    background-color: rgb(14, 12, 12); /* Memberikan background putih jika logo transparan */
+}
+    </style>
+</head>
+<body class="bg-nota">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center" href="index.html">
+    <img src="img/logo/header.jpeg" 
+         alt="Logo" 
+         width="50"
+         height="50" 
+         class="d-inline-block align-text-top me-2 rounded-circle border">
+    CRISTAL OPTIKAL
+</a>
+        <div class="navbar-nav ms-auto">
+            <a href="data_nota.html" class="btn btn-outline-light btn-sm px-3">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Data
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+            <i class="bi bi-pencil-square me-2"></i> Edit Data Pemeriksaan
+        </div>
+        <div class="card-body">
+            <form id="formEdit">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Nama Lengkap</label>
+                        <input type="text" name="nama_lengkap" id="edit_nama" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Penjamin</label>
+                        <input type="text" name="penjamin" id="edit_penjamin" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Jenis Kelamin</label>
+                        <select name="jenis_kelamin" id="edit_gender" class="form-select">
+                            <option value="Perempuan">Perempuan</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Tanggal</label>
+                        <input type="date" name="tanggal_pemeriksaan" id="edit_tanggal" class="form-control">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-primary">Diagnosis & Hasil Pemeriksaan:</label>
+                    <textarea id="keterangan" class="form-control bg-light" placeholder="Masukkan detail visus (Sph, Cyl, Axis, Add)"></textarea>
+                </div>
+
+                <div class="row g-3 p-3 border rounded bg-white">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Merek Frame</label>
+                        <input type="text" name="merek_frame" id="edit_merek_frame" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Harga Frame</label>
+                        <input type="number" id="h_frame" class="form-control hitung">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Merek Lensa</label>
+                        <input type="text" name="merek_lensa" id="edit_merek_lensa" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Harga Lensa</label>
+                        <input type="number" id="h_lensa" class="form-control hitung">
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <input type="hidden" id="total_harga_input">
+                    <h2 class="fw-bold text-dark">TOTAL: <span class="text-primary">Rp <span id="display_total">0</span></span></h2>
+                    <button type="button" id="btnUpdate" class="btn btn-warning btn-lg px-5 mt-2 shadow-sm fw-bold">
+                        <i class="bi bi-check-circle me-2"></i> UPDATE DATA
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Ambil ID dari URL (?id=0)
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+
+    // 2. Ambil data dari LocalStorage
+    let dataNota = JSON.parse(localStorage.getItem('data_nota')) || [];
+    const d = dataNota[id];
+
+    // 3. Jika data tidak ditemukan, balik ke data_nota.html
+    if (!d) {
+        alert("Data tidak ditemukan!");
+        window.location.href = 'data_nota.html';
+    }
+
+    // 4. Masukkan data lama ke form saat halaman siap
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('edit_nama').value = d.nama;
+        document.getElementById('edit_penjamin').value = d.penjamin || '';
+        document.getElementById('edit_gender').value = d.gender;
+        document.getElementById('edit_tanggal').value = d.tanggal;
+        document.getElementById('keterangan').value = d.diagnosis;
+        
+        // Data Frame & Lensa (Menggunakan pengecekan objek seperti struktur data Anda)
+        document.getElementById('edit_merek_frame').value = (d.frame && d.frame.merek) ? d.frame.merek : (d.merek_frame || '');
+        document.getElementById('h_frame').value = (d.frame && d.frame.harga) ? d.frame.harga : (d.harga_frame || 0);
+        document.getElementById('edit_merek_lensa').value = (d.lensa && d.lensa.merek) ? d.lensa.merek : (d.merek_lensa || '');
+        document.getElementById('h_lensa').value = (d.lensa && d.lensa.harga) ? d.lensa.harga : (d.harga_lensa || 0);
+        
+        hitungTotal();
+    });
+
+    // 5. Logika Hitung Total Otomatis
+    function hitungTotal() {
+        const frame = parseInt(document.getElementById('h_frame').value) || 0;
+        const lensa = parseInt(document.getElementById('h_lensa').value) || 0;
+        const total = frame + lensa;
+        document.getElementById('display_total').innerText = total.toLocaleString('id-ID');
+        document.getElementById('total_harga_input').value = total;
+    }
+
+    document.querySelectorAll('.hitung').forEach(el => {
+        el.addEventListener('input', hitungTotal);
+    });
+
+    // 6. Proses Update Saat Tombol Klik
+    document.getElementById('btnUpdate').addEventListener('click', function() {
+        if (!document.getElementById('edit_nama').value) {
+            alert("Nama Lengkap wajib diisi!");
+            return;
+        }
+
+        // Perbarui isi array di index yang dipilih
+        dataNota[id] = {
+            nama: document.getElementById('edit_nama').value,
+            penjamin: document.getElementById('edit_penjamin').value,
+            gender: document.getElementById('edit_gender').value,
+            tanggal: document.getElementById('edit_tanggal').value,
+            diagnosis: document.getElementById('keterangan').value,
+            // Simpan dengan struktur objek agar rapi di tabel
+            frame: {
+                merek: document.getElementById('edit_merek_frame').value,
+                harga: document.getElementById('h_frame').value
+            },
+            lensa: {
+                merek: document.getElementById('edit_merek_lensa').value,
+                harga: document.getElementById('h_lensa').value
+            },
+            total: document.getElementById('total_harga_input').value
+        };
+
+        // Simpan kembali ke LocalStorage
+        localStorage.setItem('data_nota', JSON.stringify(dataNota));
+        
+        alert("Data nota berhasil diperbarui!");
+        window.location.href = 'data_nota.html';
+    });
+</script>
+
+</body>
+</html>
